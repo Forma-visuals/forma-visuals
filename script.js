@@ -86,4 +86,24 @@ document.addEventListener('keydown', event => {
 });
 document.querySelector('.menu').onclick = () => document.querySelector('.header').classList.toggle('menu-open');
 document.querySelectorAll('nav a').forEach(link => link.onclick = () => document.querySelector('.header').classList.remove('menu-open'));
-document.querySelector('#brief').addEventListener('submit', event => { event.preventDefault(); const form = event.currentTarget; if (!form.reportValidity()) return; document.querySelector('.form-message').textContent = 'Thank you. Your inquiry has been received.'; form.reset(); });
+document.querySelector('#brief').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const msg = document.querySelector('.form-message');
+  try {
+    const res = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    });
+    if (res.ok) {
+      msg.textContent = 'Thank you. Your inquiry has been received.';
+      form.reset();
+    } else {
+      msg.textContent = 'Could not send inquiry. Please email us directly.';
+    }
+  } catch (e) {
+    msg.textContent = 'Network error. Please email us directly.';
+  }
+});
